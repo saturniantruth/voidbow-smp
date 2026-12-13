@@ -24,13 +24,15 @@ export const announcements: { title: string; date: string }[] = [];
 // nickname = name displayed on the website (optional)
 
 export const players: { username: string; nickname?: string }[] = [
-  // { username: "ExamplePlayer", nickname: "Cool Nickname" },
+  { username: "HonkerGo0se", nickname: "kyu" },
+  { username: "yuri59207", nickname: "yuri" },
 ];
 
 // Add administrators here.
 
 export const admins: { username: string; nickname?: string }[] = [
-  // { username: "ExampleAdmin", nickname: "Admin Nickname" },
+  { username: "HonkerGo0se", nickname: "kyu" },
+  { username: "yuri59207", nickname: "yuri" },
 ];
 
 export interface Topic {
