@@ -107,13 +107,20 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
-  const createTopic = async (sectionId: string, title: string, description: string) => {
+  const createTopic = async (
+    sectionId: string,
+    title: string,
+    description: string
+  ) => {
     if (!user) {
       navigate('login');
       return;
     }
 
-    const username = user.user_metadata?.username || user.email?.split('@')[0] || 'member';
+    const username =
+      user.user_metadata?.username ||
+      user.email?.split('@')[0] ||
+      'member';
 
     const { error } = await supabase.from('forum_topics').insert({
       section_id: sectionId,
@@ -146,7 +153,11 @@ export default function App() {
   let content;
 
   if (loadingTopics) {
-    content = <p className="py-6 text-center text-[12px] text-[#777568]">Loading topics...</p>;
+    content = (
+      <p className="py-6 text-center text-[12px] text-[#777568]">
+        Loading topics...
+      </p>
+    );
   } else if (page === 'home') {
     content = (
       <ForumIndex
@@ -165,10 +176,16 @@ export default function App() {
       <CreateTopicPage
         sectionName={section.name}
         onCancel={() => navigate('home')}
-        onSubmit={(title, description) => createTopic(sectionId, title, description)}
+        onSubmit={(title, description) =>
+          createTopic(sectionId, title, description)
+        }
       />
     ) : (
-      <PlaceholderPage title="Please log in" message="You must be logged in to create a topic." onNavigate={navigate} />
+      <PlaceholderPage
+        title="Please log in"
+        message="You must be logged in to create a topic."
+        onNavigate={navigate}
+      />
     );
   } else if (page.startsWith('topic:')) {
     const parts = page.split(':');
@@ -179,20 +196,35 @@ export default function App() {
       <TopicView
         topic={topic}
         sectionName={section.name}
+        user={user}
         onBack={() => navigate('home')}
         onNavigate={navigate}
+        onReplyCreated={loadTopics}
       />
     ) : (
-      <PlaceholderPage title="Topic not found" message="This topic does not exist or has been removed." onNavigate={navigate} />
+      <PlaceholderPage
+        title="Topic not found"
+        message="This topic does not exist or has been removed."
+        onNavigate={navigate}
+      />
     );
   } else if (page === 'login' || page === 'register') {
     content = <AuthPage mode={page} onNavigate={navigate} />;
   } else {
     const infoPage = infoPages.find((item) => item.id === page);
+
     content = infoPage ? (
-      <InfoPage title={infoPage.title} blocks={infoPage.blocks} onNavigate={navigate} />
+      <InfoPage
+        title={infoPage.title}
+        blocks={infoPage.blocks}
+        onNavigate={navigate}
+      />
     ) : (
-      <PlaceholderPage title="Page not found" message="The page you requested does not exist." onNavigate={navigate} />
+      <PlaceholderPage
+        title="Page not found"
+        message="The page you requested does not exist."
+        onNavigate={navigate}
+      />
     );
   }
 
@@ -205,11 +237,16 @@ export default function App() {
         {user && !authLoading && (
           <div className="bg-[#E7E4D2] border border-[#C9C6B3] border-t-0 px-3 py-2 flex justify-between items-center gap-2">
             <span className="text-[11px] text-[#5c5a4e]">
-              Logged in as <strong className="text-[#29451F]">
+              Logged in as{' '}
+              <strong className="text-[#29451F]">
                 {user.user_metadata?.username || user.email}
               </strong>
             </span>
-            <button onClick={handleLogout} className="text-[11px] text-[#41668A] hover:underline">
+
+            <button
+              onClick={handleLogout}
+              className="text-[11px] text-[#41668A] hover:underline"
+            >
               Log out
             </button>
           </div>
@@ -217,7 +254,9 @@ export default function App() {
 
         <main className="border border-[#C9C6B3] border-t-0 bg-[#F1EFDF] p-3 sm:p-4">
           {authLoading ? (
-            <p className="py-6 text-center text-[12px] text-[#777568]">Loading account...</p>
+            <p className="py-6 text-center text-[12px] text-[#777568]">
+              Loading account...
+            </p>
           ) : content}
         </main>
 
