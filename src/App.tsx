@@ -13,6 +13,7 @@ import {
   PlaceholderPage,
   AuthPage,
   CreateTopicPage,
+  PlayerListPage,
 } from '@/components/Pages';
 
 type StoredTopic = Topic & {
@@ -168,6 +169,8 @@ export default function App() {
         onCreateTopic={(sectionId) => navigate('create:' + sectionId)}
       />
     );
+  } else if (page === 'players') {
+    content = <PlayerListPage onNavigate={navigate} />;
   } else if (page.startsWith('create:')) {
     const sectionId = page.split(':')[1];
     const section = forumSections.find((item) => item.id === sectionId);
