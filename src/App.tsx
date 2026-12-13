@@ -153,7 +153,7 @@ export default function App() {
 
   let content;
 
-  if (loadingTopics) {
+  if (loadingTopics && page === 'home') {
     content = (
       <p className="py-6 text-center text-[12px] text-[#777568]">
         Loading topics...
