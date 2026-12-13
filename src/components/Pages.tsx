@@ -1,7 +1,11 @@
 
 import { useEffect, useState } from 'react';
 import { ArrowLeft, MessageSquare } from 'lucide-react';
-import type { Topic } from '@/config';
+import {
+  admins,
+  players,
+  type Topic,
+} from '@/config';
 import { Breadcrumbs } from '@/components/Chrome';
 import { supabase } from '@/lib/supabase';
 
@@ -242,6 +246,102 @@ export function TopicView({
           </button>
         </form>
       )}
+    </div>
+  );
+}
+
+export function PlayerListPage({
+  onNavigate,
+}: {
+  onNavigate: (page: string) => void;
+}) {
+  return (
+    <div>
+      <Breadcrumbs
+        trail={[
+          { label: 'Forum Index', page: 'home' },
+          { label: 'Player List', page: null },
+        ]}
+        onNavigate={onNavigate}
+      />
+
+      <div className="bg-[#29451F] border border-[#1d3315] px-3 py-1.5">
+        <h2 className="text-[12px] font-bold text-[#F1EFDF]">
+          Voidbow SMP Player List
+        </h2>
+      </div>
+
+      <div className="border border-[#C9C6B3] border-t-0 bg-[#E7E4D2] p-3">
+        <p className="text-[11px] text-[#777568]">
+          Meet the members of the Voidbow SMP community!
+        </p>
+      </div>
+
+      <div className="bg-[#29451F] border border-[#1d3315] px-3 py-1.5 mt-4">
+        <h3 className="text-[12px] font-bold text-[#F1EFDF]">
+          Players ({players.length})
+        </h3>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 p-2 border border-[#C9C6B3] bg-[#E7E4D2]">
+        {players.map((player) => (
+          <div
+            key={player.username}
+            className="border border-[#C9C6B3] bg-[#F1EFDF] p-3 flex flex-col items-center text-center"
+          >
+            <img
+              src={`https://mc-heads.net/body/${encodeURIComponent(player.username)}/100`}
+              alt={`${player.username} Minecraft skin`}
+              className="h-24 object-contain"
+              loading="lazy"
+            />
+            <p className="text-[11px] font-bold text-[#41668A] mt-2 break-all">
+              {player.username}
+            </p>
+            <span className="text-[9px] text-[#777568]">Player</span>
+          </div>
+        ))}
+
+        {players.length === 0 && (
+          <p className="col-span-full text-center text-[11px] text-[#777568] p-4">
+            No players have been added yet.
+          </p>
+        )}
+      </div>
+
+      <div className="bg-[#29451F] border border-[#1d3315] px-3 py-1.5 mt-4">
+        <h3 className="text-[12px] font-bold text-[#F1EFDF]">
+          Administrators ({admins.length})
+        </h3>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 p-2 border border-[#C9C6B3] bg-[#E7E4D2]">
+        {admins.map((admin) => (
+          <div
+            key={admin.username}
+            className="border border-[#9DB184] bg-[#F1EFDF] p-3 flex flex-col items-center text-center"
+          >
+            <img
+              src={`https://mc-heads.net/body/${encodeURIComponent(admin.username)}/100`}
+              alt={`${admin.username} Minecraft skin`}
+              className="h-24 object-contain"
+              loading="lazy"
+            />
+            <p className="text-[11px] font-bold text-[#29451F] mt-2 break-all">
+              {admin.username}
+            </p>
+            <span className="text-[9px] font-bold text-[#526B37]">
+              Administrator
+            </span>
+          </div>
+        ))}
+
+        {admins.length === 0 && (
+          <p className="col-span-full text-center text-[11px] text-[#777568] p-4">
+            No administrators have been added yet.
+          </p>
+        )}
+      </div>
     </div>
   );
 }
