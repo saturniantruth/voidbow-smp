@@ -20,14 +20,17 @@ export const userLinks = {
 export const announcements: { title: string; date: string }[] = [];
 
 // Add players here.
-// Use their exact Minecraft usernames.
-export const players: { username: string }[] = [
-  // { username: "ExamplePlayer" },
+// username = exact Minecraft username (loads their skin)
+// nickname = name displayed on the website (optional)
+
+export const players: { username: string; nickname?: string }[] = [
+  // { username: "ExamplePlayer", nickname: "Cool Nickname" },
 ];
 
 // Add administrators here.
-export const admins: { username: string }[] = [
-  // { username: "ExampleAdmin" },
+
+export const admins: { username: string; nickname?: string }[] = [
+  // { username: "ExampleAdmin", nickname: "Admin Nickname" },
 ];
 
 export interface Topic {
