@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
 import { ArrowLeft, MessageSquare } from 'lucide-react';
 import {
   admins,
@@ -8,6 +9,12 @@ import {
 } from '@/config';
 import { Breadcrumbs } from '@/components/Chrome';
 import { supabase } from '@/lib/supabase';
+
+const ADMIN_IDS = [
+  'a059eb6d-b4e1-4434-b526-3069fc88ddc4',
+];
+
+const PLAYER_BUCKET = 'player-images';
 
 type ForumReply = {
   id: string;
@@ -28,7 +35,7 @@ export function TopicView({
 }: {
   topic: Topic;
   sectionName: string;
-  user: import('@supabase/supabase-js').User | null;
+  user: User | null;
   onBack: () => void;
   onNavigate: (page: string) => void;
   onReplyCreated: () => void;
@@ -252,29 +259,119 @@ export function TopicView({
 
 export function PlayerListPage({
   onNavigate,
+  user,
 }: {
   onNavigate: (page: string) => void;
+  user: User | null;
 }) {
+  const isAdmin = !!user && ADMIN_IDS.includes(user.id);
+
+  const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
+  const [uploading, setUploading] = useState('');
+  const [uploadError, setUploadError] = useState('');
+
+  const allPlayers = [...players, ...admins];
+
+  useEffect(() => {
+    const urls: Record<string, string> = {};
+
+    allPlayers.forEach((member) => {
+      const path = `players/${member.username}`;
+      const { data } = supabase.storage
+        .from(PLAYER_BUCKET)
+        .getPublicUrl(path);
+
+      urls[member.username] = data.publicUrl;
+    });
+
+    setImageUrls(urls);
+  }, []);
+
+  const uploadImage = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+    username: string
+  ) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+
+    if (!file) return;
+
+    if (!isAdmin) {
+      setUploadError('You are not allowed to upload player images.');
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      setUploadError('Please select an image file.');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError('Images must be smaller than 5 MB.');
+      return;
+    }
+
+    setUploading(username);
+    setUploadError('');
+
+    const path = `players/${username}`;
+
+    const { error } = await supabase.storage
+      .from(PLAYER_BUCKET)
+      .upload(path, file, {
+        upsert: true,
+        contentType: file.type,
+        cacheControl: '3600',
+      });
+
+    if (error) {
+      setUploadError('Could not upload image: ' + error.message);
+    } else {
+      const { data } = supabase.storage
+        .from(PLAYER_BUCKET)
+        .getPublicUrl(path);
+
+      setImageUrls((current) => ({
+        ...current,
+        [username]: `${data.publicUrl}?updated=${Date.now()}`,
+      }));
+    }
+
+    setUploading('');
+  };
+
   const renderPlayer = (
     member: { username: string; nickname?: string },
-    isAdmin: boolean
+    administrator: boolean
   ) => (
     <div
       key={member.username}
       className={`border ${
-        isAdmin ? 'border-[#9DB184]' : 'border-[#C9C6B3]'
+        administrator ? 'border-[#9DB184]' : 'border-[#C9C6B3]'
       } bg-[#F1EFDF] p-3 flex flex-col items-center text-center`}
     >
-      <img
-        src={`https://tabavatars.net/avatar/?username=${encodeURIComponent(member.username)}&platform=bedrock&size=100&type=body`}
-        alt={`${member.username} Minecraft skin`}
-        className="h-24 object-contain"
-        loading="lazy"
-      />
+      <div className="w-full h-36 flex items-center justify-center bg-[#E7E4D2] border border-[#C9C6B3] overflow-hidden">
+        {imageUrls[member.username] ? (
+          <img
+            src={imageUrls[member.username]}
+            alt={`${member.username} player image`}
+            className="w-full h-full object-contain"
+            onError={(event) => {
+              event.currentTarget.style.display = 'none';
+            }}
+          />
+        ) : (
+          <span className="text-[10px] text-[#777568]">
+            No image uploaded
+          </span>
+        )}
+      </div>
 
-      <p className={`text-[11px] font-bold mt-2 break-all ${
-        isAdmin ? 'text-[#29451F]' : 'text-[#41668A]'
-      }`}>
+      <p
+        className={`text-[11px] font-bold mt-2 break-all ${
+          administrator ? 'text-[#29451F]' : 'text-[#41668A]'
+        }`}
+      >
         {member.nickname?.trim() || member.username}
       </p>
 
@@ -282,11 +379,31 @@ export function PlayerListPage({
         @{member.username}
       </p>
 
-      <span className={`text-[9px] ${
-        isAdmin ? 'font-bold text-[#526B37]' : 'text-[#777568]'
-      }`}>
-        {isAdmin ? 'Administrator' : 'Player'}
+      <span
+        className={`text-[9px] ${
+          administrator ? 'font-bold text-[#526B37]' : 'text-[#777568]'
+        }`}
+      >
+        {administrator ? 'Administrator' : 'Player'}
       </span>
+
+      {isAdmin && (
+        <label className="mt-3 cursor-pointer bg-[#526B37] border border-[#29451F] px-3 py-1.5 text-[10px] font-bold text-[#F1EFDF] hover:bg-[#29451F]">
+          {uploading === member.username
+            ? 'Uploading...'
+            : imageUrls[member.username]
+              ? 'Replace image'
+              : 'Upload image'}
+
+          <input
+            type="file"
+            accept="image/*"
+            disabled={uploading === member.username}
+            onChange={(event) => uploadImage(event, member.username)}
+            className="hidden"
+          />
+        </label>
+      )}
     </div>
   );
 
@@ -311,6 +428,15 @@ export function PlayerListPage({
           Meet the members of the Voidbow SMP community!
         </p>
       </div>
+
+      {uploadError && (
+        <p
+          role="alert"
+          className="mt-3 text-[11px] text-red-700 bg-red-50 border border-red-200 p-2"
+        >
+          {uploadError}
+        </p>
+      )}
 
       <div className="bg-[#29451F] border border-[#1d3315] px-3 py-1.5 mt-4">
         <h3 className="text-[12px] font-bold text-[#F1EFDF]">
