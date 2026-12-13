@@ -1,7 +1,7 @@
 
 export const siteSettings = {
   siteName: "voidbow smp",
-  siteSubtitle: "a cozy survival multiplayer community — est. 2024",
+  siteSubtitle: "an smp only for friends — made 2026",
   welcomeMessage:
     "Welcome to the voidbow smp community forums! Please read the rules before posting, be kind to fellow players, and have fun. Enjoy your stay!",
 };
