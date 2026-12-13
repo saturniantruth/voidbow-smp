@@ -266,7 +266,7 @@ export function PlayerListPage({
       } bg-[#F1EFDF] p-3 flex flex-col items-center text-center`}
     >
       <img
-        src={`https://minotar.net/body/${encodeURIComponent(member.username)}/100`}
+        src={`https://tabavatars.net/avatar/?username=${encodeURIComponent(member.username)}&platform=bedrock&size=100&type=body`}
         alt={`${member.username} Minecraft skin`}
         className="h-24 object-contain"
         loading="lazy"
