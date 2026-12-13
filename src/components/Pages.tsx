@@ -255,6 +255,41 @@ export function PlayerListPage({
 }: {
   onNavigate: (page: string) => void;
 }) {
+  const renderPlayer = (
+    member: { username: string; nickname?: string },
+    isAdmin: boolean
+  ) => (
+    <div
+      key={member.username}
+      className={`border ${
+        isAdmin ? 'border-[#9DB184]' : 'border-[#C9C6B3]'
+      } bg-[#F1EFDF] p-3 flex flex-col items-center text-center`}
+    >
+      <img
+        src={`https://mc-heads.net/body/${encodeURIComponent(member.username)}/100`}
+        alt={`${member.username} Minecraft skin`}
+        className="h-24 object-contain"
+        loading="lazy"
+      />
+
+      <p className={`text-[11px] font-bold mt-2 break-all ${
+        isAdmin ? 'text-[#29451F]' : 'text-[#41668A]'
+      }`}>
+        {member.nickname?.trim() || member.username}
+      </p>
+
+      <p className="text-[9px] text-[#777568] break-all">
+        @{member.username}
+      </p>
+
+      <span className={`text-[9px] ${
+        isAdmin ? 'font-bold text-[#526B37]' : 'text-[#777568]'
+      }`}>
+        {isAdmin ? 'Administrator' : 'Player'}
+      </span>
+    </div>
+  );
+
   return (
     <div>
       <Breadcrumbs
@@ -284,23 +319,7 @@ export function PlayerListPage({
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 p-2 border border-[#C9C6B3] bg-[#E7E4D2]">
-        {players.map((player) => (
-          <div
-            key={player.username}
-            className="border border-[#C9C6B3] bg-[#F1EFDF] p-3 flex flex-col items-center text-center"
-          >
-            <img
-              src={`https://mc-heads.net/body/${encodeURIComponent(player.username)}/100`}
-              alt={`${player.username} Minecraft skin`}
-              className="h-24 object-contain"
-              loading="lazy"
-            />
-            <p className="text-[11px] font-bold text-[#41668A] mt-2 break-all">
-              {player.username}
-            </p>
-            <span className="text-[9px] text-[#777568]">Player</span>
-          </div>
-        ))}
+        {players.map((player) => renderPlayer(player, false))}
 
         {players.length === 0 && (
           <p className="col-span-full text-center text-[11px] text-[#777568] p-4">
@@ -316,25 +335,7 @@ export function PlayerListPage({
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 p-2 border border-[#C9C6B3] bg-[#E7E4D2]">
-        {admins.map((admin) => (
-          <div
-            key={admin.username}
-            className="border border-[#9DB184] bg-[#F1EFDF] p-3 flex flex-col items-center text-center"
-          >
-            <img
-              src={`https://mc-heads.net/body/${encodeURIComponent(admin.username)}/100`}
-              alt={`${admin.username} Minecraft skin`}
-              className="h-24 object-contain"
-              loading="lazy"
-            />
-            <p className="text-[11px] font-bold text-[#29451F] mt-2 break-all">
-              {admin.username}
-            </p>
-            <span className="text-[9px] font-bold text-[#526B37]">
-              Administrator
-            </span>
-          </div>
-        ))}
+        {admins.map((admin) => renderPlayer(admin, true))}
 
         {admins.length === 0 && (
           <p className="col-span-full text-center text-[11px] text-[#777568] p-4">
