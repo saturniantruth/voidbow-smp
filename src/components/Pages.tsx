@@ -1,21 +1,108 @@
 
-import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, MessageSquare } from 'lucide-react';
 import type { Topic } from '@/config';
 import { Breadcrumbs } from '@/components/Chrome';
 import { supabase } from '@/lib/supabase';
 
+type ForumReply = {
+  id: string;
+  topic_id: string;
+  author: string;
+  author_id: string;
+  content: string;
+  created_at: string;
+};
+
 export function TopicView({
   topic,
   sectionName,
+  user,
   onBack,
   onNavigate,
+  onReplyCreated,
 }: {
   topic: Topic;
   sectionName: string;
+  user: import('@supabase/supabase-js').User | null;
   onBack: () => void;
   onNavigate: (page: string) => void;
+  onReplyCreated: () => void;
 }) {
+  const [replies, setReplies] = useState<ForumReply[]>([]);
+  const [replyText, setReplyText] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+
+  const loadReplies = async () => {
+    const { data, error } = await supabase
+      .from('forum_replies')
+      .select('*')
+      .eq('topic_id', topic.id)
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      setError('Could not load replies: ' + error.message);
+    } else {
+      setReplies(data || []);
+    }
+
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    setLoading(true);
+    setError('');
+    loadReplies();
+  }, [topic.id]);
+
+  const handleReply = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError('');
+
+    if (!user) {
+      onNavigate('login');
+      return;
+    }
+
+    if (topic.locked) {
+      setError('This topic is locked.');
+      return;
+    }
+
+    const content = replyText.trim();
+
+    if (!content) {
+      setError('Please write a reply first.');
+      return;
+    }
+
+    setSending(true);
+
+    const username =
+      user.user_metadata?.username ||
+      user.email?.split('@')[0] ||
+      'member';
+
+    const { error } = await supabase.from('forum_replies').insert({
+      topic_id: topic.id,
+      author: username,
+      author_id: user.id,
+      content,
+    });
+
+    if (error) {
+      setError('Could not publish reply: ' + error.message);
+    } else {
+      setReplyText('');
+      await loadReplies();
+      onReplyCreated();
+    }
+
+    setSending(false);
+  };
+
   return (
     <div>
       <Breadcrumbs
@@ -26,27 +113,135 @@ export function TopicView({
         ]}
         onNavigate={onNavigate}
       />
+
       <div className="bg-[#29451F] border border-[#1d3315] px-3 py-1.5 flex items-center justify-between gap-2 flex-wrap">
-        <h2 className="text-[12px] font-bold text-[#F1EFDF]">{topic.title}</h2>
-        <button onClick={onBack} className="flex items-center gap-1 text-[11px] text-[#EFE9C8] hover:underline">
+        <h2 className="text-[12px] font-bold text-[#F1EFDF]">
+          {topic.title}
+        </h2>
+        <button
+          onClick={onBack}
+          className="flex items-center gap-1 text-[11px] text-[#EFE9C8] hover:underline"
+        >
           <ArrowLeft size={12} /> Back to forum index
         </button>
       </div>
+
       <table className="w-full border border-[#C9C6B3] border-collapse mt-2">
         <tbody>
           <tr className="bg-[#F1EFDF]">
-            <td className="border border-[#C9C6B3] px-2 py-1.5 font-bold text-[#5c5a4e] w-40">Author</td>
-            <td className="border border-[#C9C6B3] px-2 py-1.5 text-[12px] text-[#41668A]">{topic.author}</td>
+            <td className="border border-[#C9C6B3] px-2 py-1.5 font-bold text-[#5c5a4e] w-40">
+              Author
+            </td>
+            <td className="border border-[#C9C6B3] px-2 py-1.5 text-[12px] text-[#41668A]">
+              {topic.author}
+            </td>
           </tr>
           <tr className="bg-[#E7E4D2]">
-            <td className="border border-[#C9C6B3] px-2 py-1.5 font-bold text-[#5c5a4e]">Posted</td>
-            <td className="border border-[#C9C6B3] px-2 py-1.5 text-[12px] text-[#5c5a4e]">{topic.lastPostDate}</td>
+            <td className="border border-[#C9C6B3] px-2 py-1.5 font-bold text-[#5c5a4e]">
+              Posted
+            </td>
+            <td className="border border-[#C9C6B3] px-2 py-1.5 text-[12px] text-[#5c5a4e]">
+              {topic.lastPostDate}
+            </td>
           </tr>
         </tbody>
       </table>
+
       <div className="border border-[#C9C6B3] border-t-0 bg-[#F1EFDF] p-3 text-[12px] text-[#5c5a4e] whitespace-pre-wrap">
         {topic.description}
       </div>
+
+      <div className="bg-[#29451F] border border-[#1d3315] px-3 py-1.5 mt-4">
+        <h3 className="text-[12px] font-bold text-[#F1EFDF] flex items-center gap-2">
+          <MessageSquare size={13} />
+          Replies ({replies.length})
+        </h3>
+      </div>
+
+      {loading ? (
+        <p className="border border-[#C9C6B3] bg-[#F1EFDF] p-4 text-center text-[11px] text-[#777568]">
+          Loading replies...
+        </p>
+      ) : replies.length === 0 ? (
+        <p className="border border-[#C9C6B3] bg-[#F1EFDF] p-4 text-center text-[11px] text-[#777568]">
+          No replies yet. Be the first to reply!
+        </p>
+      ) : (
+        replies.map((reply, index) => (
+          <div
+            key={reply.id}
+            className={`border border-t-0 border-[#C9C6B3] ${
+              index % 2 === 0 ? 'bg-[#F1EFDF]' : 'bg-[#E7E4D2]'
+            }`}
+          >
+            <div className="px-3 py-2 border-b border-[#C9C6B3] flex justify-between gap-2 flex-wrap">
+              <span className="text-[11px] font-bold text-[#41668A]">
+                {reply.author}
+              </span>
+              <span className="text-[10px] text-[#999]">
+                {new Date(reply.created_at).toLocaleString()}
+              </span>
+            </div>
+            <div className="p-3 text-[12px] text-[#5c5a4e] whitespace-pre-wrap break-words">
+              {reply.content}
+            </div>
+          </div>
+        ))
+      )}
+
+      {error && (
+        <p role="alert" className="mt-3 text-[11px] text-red-700 bg-red-50 border border-red-200 p-2">
+          {error}
+        </p>
+      )}
+
+      <div className="bg-[#29451F] border border-[#1d3315] px-3 py-1.5 mt-4">
+        <h3 className="text-[12px] font-bold text-[#F1EFDF]">
+          Post a reply
+        </h3>
+      </div>
+
+      {topic.locked ? (
+        <div className="border border-[#C9C6B3] bg-[#E7E4D2] p-3 text-[11px] text-[#777568]">
+          This topic is locked. New replies are not allowed.
+        </div>
+      ) : !user ? (
+        <div className="border border-[#C9C6B3] bg-[#F1EFDF] p-3 text-[11px] text-[#5c5a4e]">
+          You must be logged in to reply.{' '}
+          <button
+            onClick={() => onNavigate('login')}
+            className="text-[#41668A] hover:underline"
+          >
+            Log in here
+          </button>
+        </div>
+      ) : (
+        <form
+          onSubmit={handleReply}
+          className="border border-[#C9C6B3] bg-[#F1EFDF] p-3"
+        >
+          <p className="text-[10px] text-[#777568] mb-2">
+            Replying as {user.user_metadata?.username || user.email}
+          </p>
+
+          <textarea
+            value={replyText}
+            onChange={(event) => setReplyText(event.target.value)}
+            maxLength={10000}
+            rows={5}
+            placeholder="Write your reply..."
+            className="w-full border border-[#C9C6B3] bg-white p-2 text-[12px] text-[#5c5a4e] outline-none focus:border-[#526B37] resize-y"
+          />
+
+          <button
+            type="submit"
+            disabled={sending || !replyText.trim()}
+            className="mt-2 bg-[#526B37] border border-[#29451F] px-4 py-2 text-[11px] font-bold text-[#F1EFDF] hover:bg-[#29451F] disabled:opacity-50"
+          >
+            {sending ? 'Posting...' : 'Post Reply'}
+          </button>
+        </form>
+      )}
     </div>
   );
 }
