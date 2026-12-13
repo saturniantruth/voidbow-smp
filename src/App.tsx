@@ -170,7 +170,7 @@ export default function App() {
       />
     );
   } else if (page === 'players') {
-    content = <PlayerListPage onNavigate={navigate} />;
+    content = <PlayerListPage onNavigate={navigate} user={user} />;
   } else if (page.startsWith('create:')) {
     const sectionId = page.split(':')[1];
     const section = forumSections.find((item) => item.id === sectionId);
