@@ -8,6 +8,7 @@ export const siteSettings = {
 
 export const navigationLinks: { label: string; page: string }[] = [
   { label: "Forum Index", page: "home" },
+  { label: "Player List", page: "players" },
   { label: "Rules", page: "rules" },
 ];
 
@@ -17,6 +18,17 @@ export const userLinks = {
 };
 
 export const announcements: { title: string; date: string }[] = [];
+
+// Add players here.
+// Use their exact Minecraft usernames.
+export const players: { username: string }[] = [
+  // { username: "ExamplePlayer" },
+];
+
+// Add administrators here.
+export const admins: { username: string }[] = [
+  // { username: "ExampleAdmin" },
+];
 
 export interface Topic {
   id: string;
