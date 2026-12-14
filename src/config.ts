@@ -26,6 +26,7 @@ export const announcements: { title: string; date: string }[] = [];
 export const players: { username: string; nickname?: string }[] = [
   { username: "HonkerGo0se", nickname: "kyu" },
   { username: "yuri59207", nickname: "yuri" },
+  { username: "Yogurtful3480", nickname: "stella" },
 ];
 
 // Add administrators here.
